@@ -10,12 +10,14 @@
     name: DisableRealtimeMonitoring
     type: dword
     data: 1
-  when: ansible_distribution | regex_search("Microsoft Windows 10") or
-        ansible_distribution | regex_search("Microsoft Windows 11")
+  when: ansible_distribution is search("Microsoft Windows 1[01]")
 
 - name: Disable Windows Defender in Windows Server windows_domain_controller
   win_shell: 'Uninstall-WindowsFeature -Name Windows-Defender'
-  when: not (ansible_distribution | regex_search("Microsoft Windows 10") or
-          ansible_distribution | regex_search("Microsoft Windows 11"))
+  register: defender_uninstall
+  retries: 5
+  delay: 60
+  until: defender_uninstall is succeeded
+  when: ansible_distribution is not search("Microsoft Windows 1[01]")
 
 

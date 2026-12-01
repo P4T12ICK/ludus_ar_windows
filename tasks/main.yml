@@ -1,5 +1,10 @@
 ---
 
+- name: Wait for WinRM to be stable after first boot
+  ansible.builtin.wait_for_connection:
+    delay: 60
+    timeout: 900
+
 - include_tasks: windows-disable-defender.yml
 - include_tasks: windows-enable-ps-logging.yml
 - include_tasks: windows-enable-4688-cmd-line-audit.yml
