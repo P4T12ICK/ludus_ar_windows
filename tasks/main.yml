@@ -1,5 +1,10 @@
 ---
 
+- name: Wait for WinRM to be stable after first boot
+  ansible.builtin.wait_for_connection:
+    delay: 60
+    timeout: 900
+
 - include_tasks: windows-disable-defender.yml
 - include_tasks: windows-enable-ps-logging.yml
 - include_tasks: windows-enable-4688-cmd-line-audit.yml
@@ -43,3 +48,11 @@
 - name: 'Reboot server'
   win_reboot:
   # win_reboot checks if reboot is pending, making this idempotent
+    post_reboot_delay: 120
+
+- meta: reset_connection
+
+- name: Wait for WinRM to settle after reboot
+  ansible.builtin.wait_for_connection:
+    delay: 30
+    timeout: 600
